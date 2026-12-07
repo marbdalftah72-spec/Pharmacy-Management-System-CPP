@@ -1,0 +1,4 @@
+# id,name,insured,allergies (pipe separated)
+P-1001,Ammar Abdelfattah,1,penicillin
+P-1002,Nour Hassan,0,
+P-1003,Mariam Saleh,1,amoxicillin|latex

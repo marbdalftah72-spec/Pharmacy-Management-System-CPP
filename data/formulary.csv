@@ -1,0 +1,6 @@
+# sku,brand,ingredient,price,category,default_doctor,batches (expiry:qty, pipe separated)
+201,Augmentin 1g,Amoxicillin / Clavulanic Acid,95.00,rx,Dr. H. Fathy,2027-08:40|2028-02:10
+202,Panadol Extra,Paracetamol / Caffeine,45.00,otc,,2028-01:120
+203,Concor 5mg,Bisoprolol Fumarate,62.50,rx,Dr. S. Adel,2027-05:60|2027-11:20
+204,Ventolin Inhaler,Salbutamol,180.00,rx,Dr. M. Nabil,2027-02:15
+205,Vitamin D3 5000IU,Cholecalciferol,120.00,otc,,2026-12:30|2027-06:45

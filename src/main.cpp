@@ -1,24 +1,96 @@
+// Pharmacy dispensary terminal.
+//
+// Line-oriented so a session can be scripted:
+//   list | dispense <sku> <qty> <patient> [doctor] | alerts <YYYY-MM> |
+//   stock <sku> <expiry> <qty> | patients | save | quit
+#include <iomanip>
 #include <iostream>
-#include <vector>
-#include <memory>
-#include "../include/Medicine.hpp"
+#include <sstream>
+#include <string>
+
+#include "Pharmacy.hpp"
 
 int main() {
-    std::cout << "====================================================\n";
-    std::cout << "    HOSPITAL & PHARMACY DISPENSARY SYSTEM v1.5     \n";
-    std::cout << "    Developed by Ammar Abdelfattah (NINU Eng)      \n";
-    std::cout << "====================================================\n";
+    Pharmacy pharmacy;
+    try {
+        const auto meds = pharmacy.loadFormulary("data/formulary.csv");
+        const auto people = pharmacy.loadPatients("data/patients.csv");
+        std::cout << "formulary: " << meds << " medicines, " << people << " patients\n";
+    } catch (const std::exception& e) {
+        std::cout << "startup failed: " << e.what() << '\n';
+        return 1;
+    }
 
-    std::vector<Medicine> catalog;
-    catalog.emplace_back(201, "Augmentin 1g", "Amoxicillin / Clavulanic Acid", 95.00, 50, "2027-08");
-    catalog.emplace_back(202, "Panadol Extra", "Paracetamol / Caffeine", 45.00, 120, "2028-01");
-    catalog.emplace_back(203, "Concor 5mg", "Bisoprolol Fumarate", 62.50, 80, "2027-05");
+    std::string line;
+    while (std::getline(std::cin, line)) {
+        std::istringstream in(line);
+        std::string command;
+        in >> command;
+        if (command.empty() || command[0] == '#') continue;
 
-    std::cout << "\nActive Pharmacy Formulary Loaded successfully:\n";
-    for (const auto& med : catalog) {
-        std::cout << " [" << med.getId() << "] " << med.getBrandName() 
-                  << " (" << med.getActiveIngredient() << ") - Price: " 
-                  << med.getPrice() << " EGP | Stock: " << med.getStock() << " units\n";
+        try {
+            if (command == "list") {
+                std::cout << "SKU  BRAND                  INGREDIENT                    TYPE  STOCK  SOONEST\n";
+                for (const auto& medicine : pharmacy.catalog()) {
+                    std::cout << std::left << std::setw(5) << medicine->sku() << std::setw(23)
+                              << medicine->brand() << std::setw(30) << medicine->ingredient()
+                              << std::setw(6) << medicine->category() << std::setw(7)
+                              << medicine->stock() << medicine->soonestExpiry() << '\n';
+                }
+                std::cout << "inventory value: " << std::fixed << std::setprecision(2)
+                          << pharmacy.inventoryValue() << " EGP\n";
+            } else if (command == "dispense") {
+                int sku = 0, qty = 0;
+                std::string patient, doctor;
+                in >> sku >> qty >> patient >> doctor;
+                const auto result = pharmacy.dispense(sku, qty, patient, doctor, "data/sales.csv");
+                if (result.ok) {
+                    std::cout << result.message << " — charged " << std::fixed
+                              << std::setprecision(2) << result.charged << " EGP\n";
+                } else {
+                    std::cout << result.message << '\n';
+                }
+            } else if (command == "alerts") {
+                std::string cutoff;
+                in >> cutoff;
+                const auto items = pharmacy.expiringBy(cutoff);
+                std::cout << items.size() << " medicine(s) with a batch expiring by " << cutoff
+                          << '\n';
+                for (const auto* medicine : items) {
+                    std::cout << "  " << medicine->sku() << "  " << medicine->brand() << "  batch "
+                              << medicine->soonestExpiry() << '\n';
+                }
+            } else if (command == "stock") {
+                int sku = 0, qty = 0;
+                std::string expiry;
+                in >> sku >> expiry >> qty;
+                if (auto* medicine = pharmacy.find(sku)) {
+                    medicine->restock(expiry, qty);
+                    std::cout << medicine->brand() << " now " << medicine->stock() << " units\n";
+                } else {
+                    std::cout << "no such SKU: " << sku << '\n';
+                }
+            } else if (command == "patients") {
+                for (const auto& patient : pharmacy.patients()) {
+                    std::cout << "  " << patient.id() << "  " << patient.name()
+                              << (patient.insured() ? "  [insured]" : "  [cash]") << "  allergies:";
+                    if (patient.allergies().empty()) std::cout << " none";
+                    for (const auto& allergy : patient.allergies()) std::cout << ' ' << allergy;
+                    std::cout << '\n';
+                }
+            } else if (command == "save") {
+                pharmacy.saveFormulary("data/formulary.csv");
+                std::cout << "formulary saved\n";
+            } else if (command == "quit") {
+                pharmacy.saveFormulary("data/formulary.csv");
+                std::cout << "bye\n";
+                return 0;
+            } else {
+                std::cout << "unknown command: " << command << '\n';
+            }
+        } catch (const std::exception& e) {
+            std::cout << "error: " << e.what() << '\n';
+        }
     }
     return 0;
 }
