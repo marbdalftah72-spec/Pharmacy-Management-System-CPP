@@ -122,3 +122,25 @@ make test
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+
+---
+
+## 📸 Project Snapshot
+
+<p align="center">
+  <a href="https://marbdalftah72-spec.github.io/portfolio/">
+    <img src="https://capsule-render.vercel.app/api?type=waving&color=0:0f172a,50:1e3a8a,100:2563eb&height=180&section=header&text=Pharmacy%20System%20C%2B%2B&fontSize=38&fontColor=ffffff&fontAlignY=38&desc=C%2B%2B17%20%7C%20OOP%20%7C%20CSV%20%7C%20CLI&descAlignY=58&descSize=16" alt="Pharmacy System C++ project cover" />
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/marbdalftah72-spec/Pharmacy-Management-System-CPP">
+    <img src="https://github-readme-stats.vercel.app/api/pin/?username=marbdalftah72-spec&repo=Pharmacy-Management-System-CPP&theme=tokyonight&hide_border=true" alt="Pharmacy System C++ repository card" />
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://marbdalftah72-spec.github.io/portfolio/">🌐 Portfolio</a> ·
+  <a href="https://github.com/marbdalftah72-spec">🐙 GitHub Profile</a>
+</p>
